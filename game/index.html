@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sixty Seconds After the Theft — 18 Rooms, 180 Differences, Every Find Crosses Off a Suspect</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b0e1a;color:#f3e9d2;font-family:Georgia,'Times New Roman',serif;min-height:100vh;
+       background-image:radial-gradient(1100px 500px at 50% -10%,#2a2350 0%,#0b0e1a 60%)}
+  header{display:flex;align-items:center;gap:14px;padding:10px 18px 4px;flex-wrap:wrap}
+  h1{font-size:25px;letter-spacing:.5px;color:#ffd97a;text-shadow:0 2px 12px #000}
+  h1 small{display:block;font-size:12.5px;color:#cdbf9f;font-weight:normal;letter-spacing:1.6px;text-transform:uppercase}
+  .hud{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;font-family:Verdana,sans-serif}
+  .pill{background:#171c33;border:1px solid #4a4270;border-radius:999px;padding:5px 12px;font-size:13px}
+  .pill b{color:#ffd97a}
+  button{background:#2a2350;color:#f3e9d2;border:1px solid #6b5fa8;border-radius:8px;padding:6px 12px;
+         font-family:Verdana,sans-serif;font-size:13px;cursor:pointer}
+  button:hover{background:#3a3170} button:disabled{opacity:.45;cursor:default}
+  button.gold{background:#8a6d1f;border-color:#ffd97a;color:#fff8e1;font-weight:bold}
+  main{display:grid;grid-template-columns:196px 1fr 212px;gap:12px;padding:8px 14px 14px;align-items:start}
+  .panel{background:rgba(20,24,46,.92);border:1px solid #4a4270;border-radius:12px;padding:10px}
+  .panel h2{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ffd97a;margin-bottom:8px}
+  #rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .roomBtn{text-align:left;font-size:10px;line-height:1.15;padding:4px 6px;position:relative}
+  .roomBtn .n{color:#ffd97a;font-weight:bold}
+  .roomBtn .tags{display:block;color:#9fd8ff;font-size:10px}
+  .roomBtn.done{border-color:#3f9e63;background:#14301f}
+  .roomBtn.cur{outline:2px solid #ffd97a}
+  .suspect{border:1px solid #4a4270;border-radius:9px;padding:5px 7px;margin-bottom:5px;background:#12172c;position:relative;overflow:hidden}
+  .suspect .who{display:flex;align-items:center;gap:7px}
+  .face{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;border:2px solid #ffd97a}
+  .suspect .name{font-size:12.5px;font-weight:bold}
+  .suspect .role{font-size:9.5px;color:#b9ac8d;font-family:Verdana,sans-serif}
+  .stamps{display:flex;gap:2.5px;margin-top:4px}
+  .stamp{width:13px;height:13px;border-radius:50%;border:1px solid #6b5fa8;display:grid;place-items:center;font-size:9px;color:#0b0e1a}
+  .stamp.on{background:#ffd97a;border-color:#ffd97a}
+  .suspect.cleared{opacity:.62}
+  .suspect.cleared::after{content:"CLEARED";position:absolute;inset:auto -26px 10px auto;transform:rotate(-18deg);
+    background:#b3232a;color:#fff;font-family:Verdana,sans-serif;font-weight:bold;font-size:12px;letter-spacing:2px;padding:2px 30px}
+  .suspect .alibi{font-size:10px;color:#d8cba6;margin-top:3px;font-style:italic;line-height:1.25}
+  #stage{text-align:center}
+  #roomTitle{font-size:19px;color:#fff3d6}
+  #roomSub{font-size:12.5px;color:#cdbf9f;font-family:Verdana,sans-serif;margin:2px 0 8px}
+  #pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  figure{background:#05070f;border:1px solid #4a4270;border-radius:10px;padding:6px}
+  figcaption{font-family:Verdana,sans-serif;font-size:12px;letter-spacing:2px;padding:3px;color:#9fd8ff}
+  figcaption.after{color:#ffb3ab}
+  canvas{width:100%;height:auto;display:block;border-radius:6px;cursor:crosshair;background:#111}
+  #bar{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap;font-family:Verdana,sans-serif}
+  #msg{min-height:22px;font-size:14.5px;color:#ffe9a8;margin-top:7px;font-style:italic}
+  .keys{font-size:11px;color:#9a8f70;font-family:Verdana,sans-serif;margin-top:6px;line-height:1.7}
+  kbd{background:#232947;border:1px solid #4a4270;border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:10.5px}
+  #overlay{position:fixed;inset:0;background:rgba(4,6,14,.86);display:none;place-items:center;z-index:9}
+  #overlay.show{display:grid}
+  .card{max-width:620px;width:92%;background:#141a33;border:2px solid #ffd97a;border-radius:16px;padding:26px 30px;text-align:center;
+        box-shadow:0 20px 70px #000}
+  .card h2{color:#ffd97a;font-size:27px;margin-bottom:10px}
+  .card p{font-size:15px;line-height:1.55;color:#efe3c2;margin-bottom:12px}
+  .card .big{font-size:34px}
+  #progressWrap{height:10px;background:#12172c;border:1px solid #4a4270;border-radius:99px;overflow:hidden;margin-top:8px}
+  #progressFill{height:100%;width:0;background:linear-gradient(90deg,#8a6d1f,#ffd97a);transition:width .3s}
+  @media(max-width:980px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕰️ Sixty Seconds After the Theft
+    <small>18 rooms · 180 differences · every find crosses off a suspect</small></h1>
+  <div class="hud">
+    <span class="pill">🔎 Found <b id="hudFound">0</b>/180</span>
+    <span class="pill">🧩 This room <b id="hudRoom">0</b>/10 · <b id="hudLeft">10</b> left</span>
+    <span class="pill">⏱️ <b id="hudTime">3:00</b></span>
+    <span class="pill">⭐ <b id="hudScore">0</b></span>
+    <span class="pill">💡 Hints <b id="hudHints">3</b></span>
+  </div>
+</header>
+<main>
+  <aside class="panel">
+    <h2>🗺️ Museum Wing</h2>
+    <div id="rooms"></div>
+    <div id="progressWrap"><div id="progressFill"></div></div>
+    <p class="keys" id="progressText">0% of the wing searched</p>
+    <p class="keys">Each room hides evidence about <b>two suspects</b> (initials shown).
+      Pick rooms in the order that clears the suspect you distrust most — order is your strategy.</p>
+  </aside>
+
+  <section id="stage">
+    <div id="roomTitle">Room 1</div>
+    <div id="roomSub"></div>
+    <div id="pair">
+      <figure><figcaption>📷 BEFORE — 21:00:00</figcaption><canvas id="cvA" width="560" height="420"></canvas></figure>
+      <figure><figcaption class="after">📷 AFTER — 21:01:00</figcaption><canvas id="cvB" width="560" height="420"></canvas></figure>
+    </div>
+    <div id="bar">
+      <button id="btnHint">💡 Hint (H)</button>
+      <button id="btnPause">⏸️ Pause (P)</button>
+      <button id="btnMute">🔊 Sound (M)</button>
+      <button id="btnPrev">◀ Room</button>
+      <button id="btnNext">Room ▶</button>
+      <button id="btnAccuse" class="gold" disabled>🚨 Accuse the last suspect standing</button>
+    </div>
+    <div id="msg"></div>
+    <p class="keys">Click either photo where something changed. Wrong clicks cost 5 seconds and 50 points.
+      Keyboard: <kbd>←↑↓→</kbd> move the reticle · <kbd>Enter</kbd> mark · <kbd>H</kbd> hint · <kbd>P</kbd> pause · <kbd>M</kbd> mute</p>
+  </section>
+
+  <aside class="panel">
+    <h2>🕵️ Alibi Board</h2>
+    <div id="suspects"></div>
+    <p class="keys">Every difference you find is evidence. 10 alibi stamps cross a suspect
+      <b>off</b> the board. Clear five — the sixth is the thief. The thief's own tampering
+      earns suspicion points instead of stamps… but you won't know whose until the board tells you.</p>
+  </aside>
+</main>
+<div id="overlay"><div class="card" id="overlayCard"></div></div>
+<script>
+'use strict';
+/* ============================================================
+   SIXTY SECONDS AFTER THE THEFT
+   At 21:00 the Star Sapphire vanished from the museum. The cameras
+   caught the wing at 21:00:00 and again at 21:01:00. In that one
+   minute the thief crossed 18 rooms and disturbed 180 things.
+   Six people were inside. Every difference you spot is evidence
+   for — or against — one of them. Clear five alibis. Accuse one.
+   ============================================================ */
+const W = 560, H = 420;
+const $ = id => document.getElementById(id);
+function mulberry(seed){ return function(){ seed|=0; seed = seed + 0x6D2B79F5 | 0;
+  let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pick = (rng, arr) => arr[Math.floor(rng() * arr.length)];
+
+/* ---------- the six suspects ---------- */
+const SUSPECTS = [
+  { id:'vera',  name:'Vera Vane',    role:'Curator',        face:'🦉', color:'#b388ff',
+    alibi:'“I was cataloguing the east wing, alone, all evening.”' },
+  { id:'marco', name:'Marco Rye',    role:'Night guard',    face:'🦊', color:'#ffb74d',
+    alibi:'“My rounds never took me past the sapphire case.”' },
+  { id:'ines',  name:'Inés Duarte',  role:'Restorer',       face:'🦢', color:'#81d4fa',
+    alibi:'“I left at nine sharp. Ask the door log.”' },
+  { id:'otto',  name:'Otto Brandt',  role:'Electrician',    face:'🦡', color:'#a5d6a7',
+    alibi:'“I only touched the fuse box. Twice.”' },
+  { id:'priya', name:'Priya Nair',   role:'Donor & patron', face:'🦚', color:'#f48fb1',
+    alibi:'“I was on a call in the atrium the whole time.”' },
+  { id:'silas', name:'Silas Crowe',  role:'Clockmaker',     face:'🦇', color:'#fff176',
+    alibi:'“Every clock in this building agrees with me.”' },
+];
+const THIEF = 'silas';           // the clockmaker, of course. He set the minute.
+const STAMPS_TO_CLEAR = 10;      // alibi stamps that cross a suspect off
+
+/* ---------- 18 rooms of the museum wing ---------- */
+const ROOMS = [
+  ['Sapphire Hall',      '💎','#2b2a5e','#191740','#c9a227'],
+  ['Portrait Gallery',   '🖼️','#4a2436','#2a1420','#d4af37'],
+  ['Clock Room',         '🕰️','#3d2c14','#241a0a','#e0b34c'],
+  ['Botanical Court',    '🌿','#173d2a','#0d2418','#8fd0a0'],
+  ['Maritime Wing',      '⚓','#14324d','#0a1e30','#7fc4e8'],
+  ['Astronomy Dome',     '🔭','#1c1c46','#10102c','#aab4ff'],
+  ['Porcelain Vault',    '🏺','#3a3f5c','#22263c','#cfe0ff'],
+  ['Egyptian Gallery',   '🏺','#4d3814','#2e2008','#f0c75e'],
+  ['Music Salon',        '🎻','#40204a','#26122e','#e3a6ff'],
+  ['Armoury',            '🛡️','#33383f','#1d2026','#c0c8d4'],
+  ['Map Room',           '🗺️','#2e3d1e','#1a2410','#cfe08a'],
+  ['Jewel Treasury',     '👑','#4a1e3c','#2c1024','#ff9fd0'],
+  ['Sculpture Court',    '🗿','#3c3c44','#232329','#d8d8e0'],
+  ['Textile Gallery',    '🧵','#4d2430','#2e141c','#ffab91'],
+  ['Fossil Hall',        '🦴','#40331f','#261d10','#e6cf9a'],
+  ['Glasshouse',         '🦋','#14403c','#0a2622','#8fe8d8'],
+  ['Rare Books',         '📚','#33241a','#1e140e','#e8b07f'],
+  ['Director’s Office',  '🗝️','#26304d','#151c2e','#ffd97a'],
+].map((r,i)=>({ i, name:r[0], icon:r[1], wall:r[2], wallDark:r[3], trim:r[4],
+                focus:[i%6, (i+2)%6] }));   // evidence about two suspects per room
+
+/* ---------- procedural props ----------
+   Every room is furnished from a seeded layout so both photos share
+   the exact same scene; the AFTER photo then mutates 10 props.    */
+const KINDS = ['painting','vase','lamp','statue','plant','clock','case','chair',
+               'books','globe','candle','banner','shield','teapot','mask','gem'];
+const PALETTE = ['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#e67e22',
+                 '#1abc9c','#fd79a8','#fdcb6e','#74b9ff','#a29bfe','#55efc4'];
+const MUTATIONS = ['missing','recolor','moved','extra','flipped','shrunk',
+                   'stripes','dark','opened','hands'];
+/* Only mutations that visibly change that kind of prop — a difference
+   nobody can see is not a difference, it is a bug wearing a costume. */
+const APPLICABLE = {
+  painting:['missing','recolor','moved','flipped','shrunk','stripes','extra'],
+  banner:  ['missing','recolor','moved','flipped','shrunk','stripes','extra'],
+  clock:   ['missing','recolor','moved','shrunk','hands','extra'],
+  mask:    ['missing','recolor','moved','flipped','shrunk','opened','extra'],
+  shield:  ['missing','recolor','moved','flipped','shrunk','stripes','extra'],
+  vase:    ['missing','recolor','moved','flipped','shrunk','stripes','extra'],
+  teapot:  ['missing','recolor','moved','flipped','shrunk','stripes','extra'],
+  statue:  ['missing','recolor','moved','flipped','shrunk','opened','dark','extra'],
+  case:    ['missing','recolor','moved','shrunk','opened','dark','extra'],
+  gem:     ['missing','recolor','moved','shrunk','opened','dark','extra'],
+  globe:   ['missing','recolor','moved','flipped','shrunk','extra'],
+  plant:   ['missing','recolor','moved','flipped','shrunk','extra','dark'],
+  chair:   ['missing','recolor','moved','flipped','shrunk','stripes','extra'],
+  lamp:    ['missing','recolor','moved','shrunk','dark','extra'],
+  candle:  ['missing','recolor','moved','shrunk','dark','extra'],
+  books:   ['missing','recolor','moved','flipped','shrunk','extra'],
+};
+
+function buildRoom(room){
+  const rng = mulberry(1337 + room.i * 7919);
+  const props = [];
+  // wall row: paintings, banners, clocks, masks, shields
+  const wallKinds = ['painting','banner','clock','mask','shield','painting'];
+  for(let k=0;k<6;k++){
+    props.push({ kind:wallKinds[k], x:52+k*92+rng()*14-7, y:86+rng()*26-13,
+                 s:.8+rng()*.45, c:pick(rng,PALETTE), c2:pick(rng,PALETTE),
+                 seed:Math.floor(rng()*1e6), zone:'wall' });
+  }
+  // mid row: pedestals with vases, statues, cases, globes, gems
+  const midKinds = ['vase','statue','case','globe','gem','teapot'];
+  for(let k=0;k<6;k++){
+    props.push({ kind:midKinds[(k+room.i)%6], x:50+k*94+rng()*16-8, y:238+rng()*10-5,
+                 s:.85+rng()*.4, c:pick(rng,PALETTE), c2:pick(rng,PALETTE),
+                 seed:Math.floor(rng()*1e6), zone:'mid' });
+  }
+  // floor row: plants, chairs, lamps, books, candles
+  const floorKinds = ['plant','chair','lamp','books','candle','plant'];
+  for(let k=0;k<6;k++){
+    props.push({ kind:floorKinds[(k+room.i*2)%6], x:54+k*92+rng()*18-9, y:352+rng()*14-7,
+                 s:.85+rng()*.45, c:pick(rng,PALETTE), c2:pick(rng,PALETTE),
+                 seed:Math.floor(rng()*1e6), zone:'floor' });
+  }
+  // choose 10 distinct props to disturb, spread across the room
+  const order = props.map((_,idx)=>idx);
+  for(let k=order.length-1;k>0;k--){ const j=Math.floor(rng()*(k+1));
+    [order[k],order[j]]=[order[j],order[k]]; }
+  const diffs = order.slice(0,10).map((propIdx,n)=>({
+    id: room.i*10+n, room:room.i, prop:propIdx,
+    mutation: APPLICABLE[props[propIdx].kind][(n + room.i) %
+              APPLICABLE[props[propIdx].kind].length],
+    suspect: SUSPECTS[room.focus[n % 2]].id,
+    x: props[propIdx].x, y: props[propIdx].y,
+    r: 30, found:false,
+  }));
+  return { room, props, diffs };
+}
+const WORLD = ROOMS.map(buildRoom);   // 18 rooms × 10 = 180 differences
+
+/* ---------- painting the scene ---------- */
+function shade(hex, f){ const n=parseInt(hex.slice(1),16);
+  const r=Math.min(255,((n>>16)&255)*f), g=Math.min(255,((n>>8)&255)*f), b=Math.min(255,(n&255)*f);
+  return `rgb(${r|0},${g|0},${b|0})`; }
+
+function drawRoomBase(ctx, room, after){
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, room.wall); g.addColorStop(.62, room.wallDark); g.addColorStop(.63,'#241a12'); g.addColorStop(1,'#171008');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // moonlit window, centre back
+  const wx=W/2-46, wy=26;
+  ctx.fillStyle='#0d1530'; ctx.fillRect(wx,wy,92,150);
+  ctx.fillStyle='#e8ecff'; ctx.beginPath(); ctx.arc(wx+64,wy+38,15,0,7); ctx.fill();
+  ctx.fillStyle='#0d1530'; ctx.beginPath(); ctx.arc(wx+57,wy+32,13,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; for(let s=0;s<26;s++){ const r=mulberry(s*31+room.i)();
+    ctx.globalAlpha=.35+r*.6; ctx.fillRect(wx+4+((s*37)%84), wy+6+((s*53)%138), 2, 2); }
+  ctx.globalAlpha=1;
+  ctx.strokeStyle=room.trim; ctx.lineWidth=4; ctx.strokeRect(wx,wy,92,150);
+  ctx.beginPath(); ctx.moveTo(wx+46,wy); ctx.lineTo(wx+46,wy+150);
+  ctx.moveTo(wx,wy+75); ctx.lineTo(wx+92,wy+75); ctx.stroke();
+  const beam=ctx.createLinearGradient(wx,wy+150,wx+40,H);
+  beam.addColorStop(0,'rgba(190,205,255,.20)'); beam.addColorStop(1,'rgba(190,205,255,0)');
+  ctx.fillStyle=beam; ctx.beginPath();
+  ctx.moveTo(wx,wy+150); ctx.lineTo(wx+92,wy+150); ctx.lineTo(wx+170,H); ctx.lineTo(wx-70,H); ctx.fill();
+  // wainscot + cornice
+  ctx.fillStyle=shade(room.wallDark,.7); ctx.fillRect(0,196,W,66);
+  ctx.fillStyle=room.trim; ctx.fillRect(0,192,W,4); ctx.fillRect(0,0,W,7);
+  for(let x=14;x<W;x+=64){ ctx.strokeStyle='rgba(255,255,255,.13)'; ctx.lineWidth=2;
+    ctx.strokeRect(x,206,46,46); }
+  // parquet floor + rug
+  ctx.strokeStyle='rgba(0,0,0,.45)'; ctx.lineWidth=2;
+  for(let i=0;i<=10;i++){ ctx.beginPath(); ctx.moveTo(W/2+(i-5)*34,262); ctx.lineTo(W/2+(i-5)*118,H); ctx.stroke(); }
+  for(let y=278;y<H;y+=26){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.fillStyle=shade(room.wall,1.25); ctx.beginPath();
+  ctx.moveTo(120,318); ctx.lineTo(440,318); ctx.lineTo(496,404); ctx.lineTo(64,404); ctx.fill();
+  ctx.strokeStyle=room.trim; ctx.lineWidth=3; ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.beginPath();
+  ctx.moveTo(150,330); ctx.lineTo(410,330); ctx.lineTo(452,392); ctx.lineTo(108,392); ctx.stroke();
+  // chandelier
+  ctx.strokeStyle='#c9a227'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(W/2,0); ctx.lineTo(W/2,20); ctx.stroke();
+  for(const dx of [-34,-17,0,17,34]){ ctx.beginPath();
+    ctx.moveTo(W/2,20); ctx.quadraticCurveTo(W/2+dx,34,W/2+dx,26); ctx.stroke();
+    const fg=ctx.createRadialGradient(W/2+dx,20,1,W/2+dx,20,13);
+    fg.addColorStop(0,'rgba(255,214,120,.95)'); fg.addColorStop(1,'rgba(255,160,40,0)');
+    ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(W/2+dx,20,13,0,7); ctx.fill(); }
+  if(after){ ctx.fillStyle='rgba(10,10,40,.10)'; ctx.fillRect(0,0,W,H); }
+}
+
+function drawProp(ctx, p, mut){
+  // mut: null for BEFORE, mutation name for AFTER
+  if(mut==='missing') return;
+  ctx.save(); ctx.translate(p.x, p.y);
+  let s=p.s, c=p.c, c2=p.c2;
+  if(mut==='moved') ctx.translate(26,-14);
+  if(mut==='shrunk') s*=.58;
+  if(mut==='flipped') ctx.scale(-1,1);
+  if(mut==='recolor'){ c=c2; c2=p.c; }
+  ctx.scale(s,s);
+  const rng=mulberry(p.seed);
+  const dark = mut==='dark';
+  switch(p.kind){
+    case 'painting':{
+      ctx.fillStyle='#8a6d1f'; ctx.fillRect(-34,-42,68,84);
+      ctx.fillStyle='#f3e9d2'; ctx.fillRect(-29,-37,58,74);
+      const sky=ctx.createLinearGradient(0,-34,0,34);
+      sky.addColorStop(0,c); sky.addColorStop(1,c2);
+      ctx.fillStyle=sky; ctx.fillRect(-26,-34,52,68);
+      ctx.fillStyle='#fff7c0'; ctx.beginPath(); ctx.arc(12,-16,8,0,7); ctx.fill();
+      ctx.fillStyle=shade(c2,.55); ctx.beginPath();
+      ctx.moveTo(-26,34); ctx.lineTo(-6,-4); ctx.lineTo(8,16); ctx.lineTo(18,2); ctx.lineTo(26,34); ctx.fill();
+      if(mut==='stripes'){ ctx.fillStyle='rgba(255,255,255,.55)';
+        for(let y=-30;y<34;y+=12) ctx.fillRect(-26,y,52,5); }
+      break; }
+    case 'banner':{
+      ctx.fillStyle=c; ctx.beginPath();
+      ctx.moveTo(-20,-46); ctx.lineTo(20,-46); ctx.lineTo(20,30); ctx.lineTo(0,14); ctx.lineTo(-20,30); ctx.fill();
+      ctx.strokeStyle='#ffd97a'; ctx.lineWidth=3; ctx.stroke();
+      ctx.fillStyle='#ffd97a'; ctx.font='bold 26px Georgia'; ctx.textAlign='center';
+      ctx.fillText(mut==='stripes'?'✦✦':'✦',0,-8);
+      ctx.fillStyle=c2; ctx.fillRect(-20,-46,40,9);
+      break; }
+    case 'clock':{
+      ctx.fillStyle='#5a3d16'; ctx.beginPath(); ctx.arc(0,0,30,0,7); ctx.fill();
+      ctx.fillStyle='#f7efda'; ctx.beginPath(); ctx.arc(0,0,25,0,7); ctx.fill();
+      ctx.fillStyle='#333'; for(let h=0;h<12;h++){ const a=h*Math.PI/6;
+        ctx.fillRect(Math.sin(a)*20-1.5,-Math.cos(a)*20-1.5,3,3); }
+      const mins = mut==='hands' ? 1 : 0;               // 21:00 → 21:01
+      ctx.strokeStyle='#222'; ctx.lineWidth=4; ctx.beginPath();
+      ctx.moveTo(0,0); ctx.lineTo(Math.sin(9.5*Math.PI/6)*13,-Math.cos(9.5*Math.PI/6)*13); ctx.stroke();
+      ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,0);
+      ctx.lineTo(Math.sin(mins*Math.PI/30)*20,-Math.cos(mins*Math.PI/30)*20); ctx.stroke();
+      ctx.fillStyle=c; ctx.beginPath(); ctx.arc(0,0,4,0,7); ctx.fill();
+      break; }
+    case 'mask':{
+      ctx.fillStyle=c; ctx.beginPath(); ctx.ellipse(0,0,21,30,0,0,7); ctx.fill();
+      ctx.fillStyle=c2; ctx.beginPath(); ctx.ellipse(0,-14,21,12,0,Math.PI,0); ctx.fill();
+      ctx.fillStyle='#14100a';
+      ctx.beginPath(); ctx.ellipse(-8,-4,4.5,6,0,0,7); ctx.ellipse(8,-4,4.5,6,0,0,7); ctx.fill();
+      ctx.strokeStyle='#14100a'; ctx.lineWidth=3; ctx.beginPath();
+      if(mut==='opened') ctx.arc(0,12,8,0,Math.PI); else { ctx.moveTo(-8,16); ctx.lineTo(8,16); }
+      ctx.stroke();
+      ctx.fillStyle='#ffd97a'; ctx.beginPath(); ctx.arc(0,-24,4,0,7); ctx.fill();
+      break; }
+    case 'shield':{
+      ctx.fillStyle=c; ctx.beginPath();
+      ctx.moveTo(-24,-34); ctx.lineTo(24,-34); ctx.lineTo(24,4);
+      ctx.quadraticCurveTo(24,30,0,40); ctx.quadraticCurveTo(-24,30,-24,4); ctx.fill();
+      ctx.strokeStyle='#d8d8e0'; ctx.lineWidth=4; ctx.stroke();
+      ctx.fillStyle=c2; ctx.fillRect(-24,-12,48,11);
+      if(mut==='stripes'){ ctx.fillStyle='#fff'; ctx.fillRect(-5,-34,10,66); }
+      ctx.fillStyle='#ffd97a'; ctx.beginPath(); ctx.arc(0,-22,6,0,7); ctx.fill();
+      break; }
+    case 'vase': case 'teapot':{
+      ctx.fillStyle='#3a3a46'; ctx.fillRect(-20,26,40,34);       // pedestal
+      ctx.fillStyle='#55556a'; ctx.fillRect(-24,22,48,7);
+      ctx.fillStyle=c; ctx.beginPath();
+      ctx.moveTo(-9,-34); ctx.lineTo(9,-34); ctx.quadraticCurveTo(10,-22,20,-12);
+      ctx.quadraticCurveTo(27,8,14,22); ctx.lineTo(-14,22);
+      ctx.quadraticCurveTo(-27,8,-20,-12); ctx.quadraticCurveTo(-10,-22,-9,-34); ctx.fill();
+      ctx.fillStyle=c2; ctx.fillRect(-13,-6,26,7);
+      if(mut==='stripes'){ ctx.fillStyle='#fff';
+        for(let y=-26;y<20;y+=10) ctx.fillRect(-19,y,38,4); }
+      if(p.kind==='teapot'){ ctx.strokeStyle=c; ctx.lineWidth=6; ctx.beginPath();
+        ctx.moveTo(16,-14); ctx.quadraticCurveTo(34,-20,32,-4); ctx.stroke();
+        ctx.fillStyle='#ffd97a'; ctx.beginPath(); ctx.arc(0,-38,5,0,7); ctx.fill(); }
+      break; }
+    case 'statue':{
+      ctx.fillStyle='#3a3a46'; ctx.fillRect(-18,24,36,36);
+      ctx.fillStyle='#55556a'; ctx.fillRect(-22,20,44,7);
+      ctx.fillStyle=dark?'#6a6a76':'#cfd2dc';
+      ctx.beginPath(); ctx.arc(0,-34,10,0,7); ctx.fill();                 // head
+      ctx.beginPath(); ctx.moveTo(-11,20); ctx.quadraticCurveTo(-14,-18,-4,-24);
+      ctx.lineTo(6,-24); ctx.quadraticCurveTo(15,-6,11,20); ctx.fill(); // robe
+      ctx.strokeStyle=dark?'#6a6a76':'#cfd2dc'; ctx.lineWidth=7; ctx.beginPath();
+      ctx.moveTo(6,-16); ctx.lineTo(mut==='opened'?26:-24, mut==='opened'?-30:2); ctx.stroke();
+      ctx.fillStyle=c; ctx.beginPath(); ctx.arc(0,-46,5,0,7); ctx.fill(); // orb / crown jewel
+      break; }
+    case 'case': case 'gem':{
+      ctx.fillStyle='#2c2118'; ctx.fillRect(-26,8,52,52);
+      ctx.fillStyle='#4a3826'; ctx.fillRect(-26,8,52,8);
+      ctx.fillStyle='rgba(170,220,255,.20)'; ctx.fillRect(-23,-40,46,48);
+      ctx.strokeStyle='#c9a227'; ctx.lineWidth=3; ctx.strokeRect(-23,-40,46,48);
+      if(mut==='opened'){ ctx.strokeStyle='#ffe9a8'; ctx.beginPath();
+        ctx.moveTo(-23,-40); ctx.lineTo(-44,-58); ctx.stroke(); }
+      ctx.fillStyle=c; ctx.beginPath();                                  // the exhibit
+      ctx.moveTo(0,-30); ctx.lineTo(13,-12); ctx.lineTo(0,4); ctx.lineTo(-13,-12); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath();
+      ctx.moveTo(0,-30); ctx.lineTo(6,-14); ctx.lineTo(-6,-14); ctx.fill();
+      if(!dark){ const gl=ctx.createRadialGradient(0,-14,2,0,-14,30);
+        gl.addColorStop(0,'rgba(255,255,220,.5)'); gl.addColorStop(1,'rgba(255,255,220,0)');
+        ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(0,-14,30,0,7); ctx.fill(); }
+      break; }
+    case 'globe':{
+      ctx.strokeStyle='#8a6d1f'; ctx.lineWidth=5; ctx.beginPath();
+      ctx.moveTo(0,26); ctx.lineTo(0,44); ctx.moveTo(-16,48); ctx.lineTo(16,48); ctx.stroke();
+      ctx.fillStyle=c; ctx.beginPath(); ctx.arc(0,-4,27,0,7); ctx.fill();
+      ctx.fillStyle=c2;
+      for(let b=0;b<5;b++){ ctx.beginPath();
+        ctx.ellipse(-14+rng()*28,-18+rng()*28,7+rng()*6,4+rng()*5,rng()*3,0,7); ctx.fill(); }
+      ctx.strokeStyle='#c9a227'; ctx.lineWidth=3; ctx.beginPath();
+      ctx.ellipse(0,-4,31,27,mut==='flipped'?.5:-.5,0,7); ctx.stroke();
+      break; }
+    case 'plant':{
+      ctx.fillStyle='#8a4b2a'; ctx.beginPath();
+      ctx.moveTo(-17,14); ctx.lineTo(17,14); ctx.lineTo(12,42); ctx.lineTo(-12,42); ctx.fill();
+      ctx.fillStyle=c2; ctx.fillRect(-19,8,38,9);
+      for(let leaf=0;leaf<9;leaf++){ const a=-Math.PI/2+(leaf-4)*.34;
+        ctx.strokeStyle=dark?'#1d4d2e':(leaf%2?c:'#2e9e57'); ctx.lineWidth=6;
+        ctx.beginPath(); ctx.moveTo(0,10);
+        ctx.quadraticCurveTo(Math.cos(a)*22,10+Math.sin(a)*26,Math.cos(a)*36,10+Math.sin(a)*44); ctx.stroke(); }
+      if(mut==='extra'){ ctx.fillStyle='#fd79a8';
+        for(let f=0;f<5;f++){ ctx.beginPath(); ctx.arc(-20+f*10,-26-(f%2)*9,5,0,7); ctx.fill(); } }
+      break; }
+    case 'chair':{
+      ctx.fillStyle='#4a2f18'; ctx.fillRect(-19,-38,8,58); ctx.fillRect(11,-38,8,58);
+      ctx.fillStyle=c; ctx.fillRect(-19,-40,38,30);
+      ctx.fillStyle=c2; ctx.beginPath(); ctx.arc(0,-25,8,0,7); ctx.fill();
+      ctx.fillStyle='#5a3d16'; ctx.fillRect(-23,14,46,10);
+      ctx.fillRect(-21,24,7,22); ctx.fillRect(14,24,7,22);
+      if(mut==='stripes'){ ctx.fillStyle='rgba(255,255,255,.6)';
+        for(let y=-38;y<-12;y+=8) ctx.fillRect(-19,y,38,3.5); }
+      break; }
+    case 'lamp': case 'candle':{
+      ctx.strokeStyle='#2c2c38'; ctx.lineWidth=5; ctx.beginPath();
+      ctx.moveTo(0,8); ctx.lineTo(0,44); ctx.moveTo(-14,46); ctx.lineTo(14,46); ctx.stroke();
+      if(p.kind==='lamp'){
+        ctx.fillStyle=dark?'#555':c; ctx.beginPath();
+        ctx.moveTo(-20,8); ctx.lineTo(-11,-26); ctx.lineTo(11,-26); ctx.lineTo(20,8); ctx.fill();
+        if(!dark){ const gl=ctx.createRadialGradient(0,-6,2,0,-6,44);
+          gl.addColorStop(0,'rgba(255,220,140,.85)'); gl.addColorStop(1,'rgba(255,180,60,0)');
+          ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(0,-6,44,0,7); ctx.fill(); }
+      } else {
+        ctx.fillStyle='#f3e9d2'; ctx.fillRect(-6,-24,12,34);
+        ctx.fillStyle=c; ctx.fillRect(-6,-8,12,5);
+        if(!dark){ ctx.fillStyle='#ffcf5e'; ctx.beginPath();
+          ctx.ellipse(0,-32,5,10,0,0,7); ctx.fill();
+          const gl=ctx.createRadialGradient(0,-32,2,0,-32,34);
+          gl.addColorStop(0,'rgba(255,200,100,.7)'); gl.addColorStop(1,'rgba(255,160,40,0)');
+          ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(0,-32,34,0,7); ctx.fill(); }
+      }
+      break; }
+    case 'books':{
+      ctx.fillStyle='#3a2a18'; ctx.fillRect(-30,40,60,7);
+      let bx=-28;
+      for(let b=0;b<6;b++){ const bw=8+rng()*5, bh=30+rng()*16;
+        ctx.fillStyle=PALETTE[Math.floor(rng()*PALETTE.length)];
+        if(mut==='recolor'&&b===2) ctx.fillStyle='#ffffff';
+        ctx.fillRect(bx,40-bh,bw,bh);
+        ctx.fillStyle='rgba(255,255,255,.5)'; ctx.fillRect(bx+1,44-bh,bw-2,3);
+        bx+=bw+1.5; }
+      if(mut==='extra'){ ctx.fillStyle=c; ctx.fillRect(-14,-16,30,9);
+        ctx.fillStyle='#fff'; ctx.fillRect(-14,-16,30,3); }
+      break; }
+  }
+  if(mut==='extra' && !['plant','books'].includes(p.kind)){
+    ctx.fillStyle='#ffd97a'; ctx.font='20px serif'; ctx.textAlign='center';
+    ctx.fillText('✨', 24, -34);
+  }
+  ctx.restore();
+}
+
+/* ---------- game state ---------- */
+const state = {
+  room: 0, score: 0, hints: 3, timeLeft: 180, paused: false, muted: false,
+  reticle: { x: W/2, y: H/2 }, hintMark: null, wrongFlash: null,
+  stamps: Object.fromEntries(SUSPECTS.map(s=>[s.id,0])),
+  suspicion: 0, cleared: new Set(), won: false, startedAt: Date.now(),
+};
+const totalFound = () => WORLD.reduce((a,w)=>a+w.diffs.filter(d=>d.found).length,0);
+const roomFound  = () => WORLD[state.room].diffs.filter(d=>d.found).length;
+const suspectOf  = id => SUSPECTS.find(s=>s.id===id);
+
+/* ---------- tiny WebAudio synth ---------- */
+let AC = null;
+function beep(freq, dur=.12, type='sine', vol=.16, when=0){
+  if(state.muted) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime+when;
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){/* audio is garnish, never a blocker */}
+}
+const sfx = {
+  find(){ beep(880,.12); beep(1318,.18,'sine',.14,.08); },
+  wrong(){ beep(160,.22,'sawtooth',.10); },
+  clear(){ [523,659,784,1046].forEach((f,i)=>beep(f,.22,'triangle',.16,i*.11)); },
+  win(){ [392,523,659,784,1046,1318].forEach((f,i)=>beep(f,.3,'triangle',.17,i*.13)); },
+  tick(){ beep(1200,.05,'square',.05); },
+};
+
+/* ---------- rendering both photos ---------- */
+function drawScene(canvas, after){
+  const ctx = canvas.getContext('2d');
+  const world = WORLD[state.room];
+  drawRoomBase(ctx, world.room, after);
+  const mutByProp = {};
+  for(const d of world.diffs) mutByProp[d.prop] = d.mutation;
+  world.props.forEach((p,idx)=>{
+    drawProp(ctx, p, after ? (mutByProp[idx] || null) : null);
+  });
+  // found markers ring the difference in BOTH photos
+  for(const d of world.diffs){
+    if(!d.found) continue;
+    ctx.strokeStyle='#3dff7a'; ctx.lineWidth=3.5;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.stroke();
+    ctx.strokeStyle='rgba(61,255,122,.35)'; ctx.lineWidth=8;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r+3, 0, 7); ctx.stroke();
+    ctx.fillStyle='#3dff7a'; ctx.font='bold 17px Verdana'; ctx.textAlign='center';
+    ctx.fillText('✓', d.x + d.r - 2, d.y - d.r + 6);
+  }
+  if(state.hintMark && state.hintMark.room === state.room){
+    const d = state.hintMark;
+    ctx.strokeStyle='#ffd97a'; ctx.lineWidth=3; ctx.setLineDash([7,6]);
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r + 14, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font='20px serif'; ctx.textAlign='center'; ctx.fillText('💡', d.x, d.y - d.r - 18);
+  }
+  if(state.wrongFlash && state.wrongFlash.after === after){
+    const f = state.wrongFlash;
+    ctx.strokeStyle='#ff4d4d'; ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.moveTo(f.x-13,f.y-13); ctx.lineTo(f.x+13,f.y+13);
+    ctx.moveTo(f.x+13,f.y-13); ctx.lineTo(f.x-13,f.y+13); ctx.stroke();
+  }
+  // keyboard reticle on the AFTER photo
+  if(after && state.reticleOn){
+    const r = state.reticle;
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(r.x, r.y, 17, 0, 7); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(r.x-24,r.y); ctx.lineTo(r.x-8,r.y); ctx.moveTo(r.x+8,r.y); ctx.lineTo(r.x+24,r.y);
+    ctx.moveTo(r.x,r.y-24); ctx.lineTo(r.x,r.y-8); ctx.moveTo(r.x,r.y+8); ctx.lineTo(r.x,r.y+24);
+    ctx.stroke();
+  }
+  if(state.paused){
+    ctx.fillStyle='rgba(5,8,20,.78)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffd97a'; ctx.font='bold 34px Georgia'; ctx.textAlign='center';
+    ctx.fillText('⏸️ Paused', W/2, H/2);
+  }
+}
+function render(){ drawScene($('cvA'), false); drawScene($('cvB'), true); }
+
+/* ---------- HUD, room list, alibi board ---------- */
+function fmtTime(s){ s=Math.max(0,s); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function refreshHUD(){
+  $('hudFound').textContent = totalFound();
+  $('hudRoom').textContent = roomFound();
+  $('hudLeft').textContent = 10 - roomFound();
+  $('hudTime').textContent = fmtTime(state.timeLeft);
+  $('hudScore').textContent = state.score;
+  $('hudHints').textContent = state.hints;
+  const pct = Math.round(totalFound()/180*100);
+  $('progressFill').style.width = pct + '%';
+  $('progressText').textContent = pct + '% of the wing searched · ' +
+    state.cleared.size + ' of 5 alibis cleared';
+  const room = ROOMS[state.room];
+  $('roomTitle').textContent = room.icon + ' Room ' + (room.i+1) + ' — ' + room.name;
+  $('roomSub').textContent = 'Evidence here concerns ' +
+    room.focus.map(f=>SUSPECTS[f].face+' '+SUSPECTS[f].name).join(' and ') +
+    ' · ' + (10-roomFound()) + ' differences still hiding';
+  $('btnAccuse').disabled = state.cleared.size < 5 || state.won;
+  document.querySelectorAll('.roomBtn').forEach((b,i)=>{
+    b.classList.toggle('cur', i===state.room);
+    b.classList.toggle('done', WORLD[i].diffs.every(d=>d.found));
+    b.querySelector('.cnt').textContent =
+      WORLD[i].diffs.filter(d=>d.found).length + '/10';
+  });
+}
+function buildRoomList(){
+  const box = $('rooms'); box.innerHTML='';
+  ROOMS.forEach(room=>{
+    const b=document.createElement('button');
+    b.className='roomBtn';
+    b.innerHTML = '<span class="n">'+(room.i+1)+'.</span> '+room.icon+' '+room.name+
+      ' <span class="cnt">0/10</span><span class="tags">evidence: '+
+      room.focus.map(f=>SUSPECTS[f].face+' '+SUSPECTS[f].name.split(' ')[0]).join(' · ')+'</span>';
+    b.onclick=()=>{ gotoRoom(room.i); };
+    box.appendChild(b);
+  });
+}
+function buildBoard(){
+  const box=$('suspects'); box.innerHTML='';
+  for(const s of SUSPECTS){
+    const div=document.createElement('div');
+    div.className='suspect' + (state.cleared.has(s.id)?' cleared':'');
+    div.id='suspect-'+s.id;
+    let stamps='';
+    for(let k=0;k<STAMPS_TO_CLEAR;k++)
+      stamps += '<span class="stamp'+(k<state.stamps[s.id]?' on':'')+'">'+
+                (k<state.stamps[s.id]?'✓':'')+'</span>';
+    div.innerHTML =
+      '<div class="who"><span class="face" style="background:'+s.color+'33">'+s.face+'</span>'+
+      '<span><span class="name">'+s.name+'</span><br><span class="role">'+s.role+'</span></span></div>'+
+      '<div class="stamps">'+stamps+'</div>'+
+      '<div class="alibi">'+s.alibi+'</div>';
+    box.appendChild(div);
+  }
+}
+function say(text){ $('msg').textContent = text; }
+
+/* ---------- core loop: a find is evidence ---------- */
+const MUTATION_STORY = {
+  missing:'is gone', recolor:'changed colour', moved:'was moved',
+  extra:'gained something new', flipped:'was turned around', shrunk:'shrank?!',
+  stripes:'gained stripes', dark:'went dark', opened:'was left open',
+  hands:'tells a different time',
+};
+function markAt(x, y, after){
+  if(state.paused || state.won) return;
+  const world = WORLD[state.room];
+  const hit = world.diffs.find(d=>!d.found &&
+    Math.hypot(d.x-x, d.y-y) <= d.r + 8);
+  if(!hit){
+    state.score = Math.max(0, state.score - 50);
+    state.timeLeft = Math.max(0, state.timeLeft - 5);
+    state.wrongFlash = { x, y, after };
+    sfx.wrong();
+    say('✗ Nothing changed there. −5 seconds, −50 points. The thief thanks you for the distraction.');
+    setTimeout(()=>{ state.wrongFlash=null; render(); }, 650);
+    refreshHUD(); render(); return;
+  }
+  hit.found = true;
+  state.hintMark = null;
+  const prop = world.props[hit.prop];
+  const suspect = suspectOf(hit.suspect);
+  const speedBonus = Math.round(state.timeLeft / 6);
+  state.score += 100 + speedBonus;
+  let note;
+  if(hit.suspect === THIEF){
+    state.suspicion++;
+    state.score += 40;
+    note = '🔍 The '+prop.kind+' '+MUTATION_STORY[hit.mutation]+
+      '. That is tampering, not an alibi — suspicion rises (+40).';
+  } else {
+    state.stamps[hit.suspect]++;
+    note = '✓ The '+prop.kind+' '+MUTATION_STORY[hit.mutation]+
+      ' — and it proves '+suspect.face+' '+suspect.name+' was elsewhere. Alibi stamp '+
+      Math.min(state.stamps[hit.suspect],STAMPS_TO_CLEAR)+'/'+STAMPS_TO_CLEAR+'.';
+    if(state.stamps[hit.suspect] >= STAMPS_TO_CLEAR && !state.cleared.has(hit.suspect)){
+      state.cleared.add(hit.suspect);
+      state.score += 500;
+      sfx.clear();
+      note = '🚫 CROSSED OFF! '+suspect.face+' '+suspect.name+
+        ' could not have done it. '+(5-state.cleared.size)+' alibi(s) still standing. (+500)';
+      buildBoard();
+    } else sfx.find();
+  }
+  if(hit.suspect === THIEF) sfx.find();
+  if(roomFound() === 10){
+    const bonus = state.timeLeft * 2;
+    state.score += bonus;
+    note += ' 🏆 Room complete! Time bonus +'+bonus+'. Pick your next room by whose alibi you want to test.';
+  }
+  say(note);
+  refreshHUD(); render();
+}
+
+function gotoRoom(i){
+  state.room = (i + 18) % 18;
+  state.hints = 3;
+  state.timeLeft = 180;
+  state.hintMark = null;
+  state.reticleOn = false;
+  say('🚪 '+ROOMS[state.room].name+'. Sixty seconds changed ten things here. Find them.');
+  refreshHUD(); render();
+}
+function useHint(){
+  if(state.paused || state.won) return;
+  const left = WORLD[state.room].diffs.filter(d=>!d.found);
+  if(!left.length){ say('Nothing left to hint at — this room is clean.'); return; }
+  if(state.hints <= 0){ say('💡 No hints left in this room. Trust your eyes.'); return; }
+  state.hints--;
+  state.hintMark = left[Math.floor(Math.random()*left.length)];
+  state.score = Math.max(0, state.score - 30);
+  beep(1568,.15,'sine',.12);
+  say('💡 Something near the golden ring changed… (−30 points)');
+  refreshHUD(); render();
+}
+function accuse(){
+  if(state.cleared.size < 5 || state.won) return;
+  const left = SUSPECTS.filter(s=>!state.cleared.has(s.id));
+  const culprit = left[0];
+  state.won = true;
+  const mins = Math.max(1, Math.round((Date.now()-state.startedAt)/6000)/10);
+  state.score += 1000 + totalFound()*10;
+  sfx.win(); refreshHUD();
+  showOverlay(
+    '<div class="big">🚨</div><h2>Caught: '+culprit.face+' '+culprit.name+'</h2>'+
+    '<p>Five alibis crossed off, one suspect standing. The clockmaker set every '+
+    'camera clock one minute fast, crossed the wing at leisure, and let the '+
+    '“sixty seconds” do his lying for him. The Star Sapphire was in his '+
+    'waistcoat pocket all along. 💎</p>'+
+    '<p><b>'+totalFound()+'/180</b> differences found · suspicion trail <b>'+
+    state.suspicion+'</b> · final score <b>'+state.score+'</b> · '+mins+' min</p>'+
+    '<p>'+(totalFound()===180
+      ? '🌟 A perfect wing: every one of the 180 disturbances accounted for.'
+      : 'Keep searching the wing for a perfect 180/180, or play again and clear the board faster.')+'</p>'+
+    '<button class="gold" onclick="location.reload()">↻ Play again</button> '+
+    '<button onclick="document.getElementById(\'overlay\').classList.remove(\'show\')">Keep searching</button>');
+}
+function showOverlay(html){
+  $('overlayCard').innerHTML = html;
+  $('overlay').classList.add('show');
+}
+function intro(){
+  showOverlay(
+    '<div class="big">🕰️💎</div><h2>Sixty Seconds After the Theft</h2>'+
+    '<p>At <b>21:00</b> the Star Sapphire vanished. Cameras caught the museum wing at '+
+    '<b>21:00:00</b> and again at <b>21:01:00</b>. In that single minute, '+
+    '<b>180 things changed</b> across <b>18 rooms</b> — and six people were inside.</p>'+
+    '<p>Every difference you spot is <b>evidence</b>. Ten alibi stamps cross a suspect '+
+    '<b>off the board</b>. Clear five, accuse the sixth. Rooms hold evidence about '+
+    'two suspects each, so <b>the order you search is your strategy</b>.</p>'+
+    '<p>Click either photo where something changed. Wrong clicks cost time. '+
+    'Hints are precious. The clock is not your friend — it never was.</p>'+
+    '<button class="gold" onclick="document.getElementById(\'overlay\').classList.remove(\'show\')">🔎 Begin the search</button>');
+}
+
+/* ---------- input: mouse + keyboard ---------- */
+function canvasPos(evt, canvas){
+  const r = canvas.getBoundingClientRect();
+  return { x:(evt.clientX-r.left)*W/r.width, y:(evt.clientY-r.top)*H/r.height };
+}
+$('cvA').addEventListener('click', e=>{ const p=canvasPos(e,$('cvA')); markAt(p.x,p.y,false); });
+$('cvB').addEventListener('click', e=>{ const p=canvasPos(e,$('cvB')); markAt(p.x,p.y,true); });
+document.addEventListener('keydown', e=>{
+  const step = e.shiftKey ? 26 : 11;
+  if(e.key.startsWith('Arrow')){
+    state.reticleOn = true;
+    if(e.key==='ArrowLeft')  state.reticle.x = Math.max(8, state.reticle.x-step);
+    if(e.key==='ArrowRight') state.reticle.x = Math.min(W-8, state.reticle.x+step);
+    if(e.key==='ArrowUp')    state.reticle.y = Math.max(8, state.reticle.y-step);
+    if(e.key==='ArrowDown')  state.reticle.y = Math.min(H-8, state.reticle.y+step);
+    e.preventDefault(); render();
+  }
+  else if(e.key==='Enter' || e.key===' '){
+    if($('overlay').classList.contains('show')) return;
+    state.reticleOn = true;
+    markAt(state.reticle.x, state.reticle.y, true); e.preventDefault();
+  }
+  else if(e.key==='h' || e.key==='H') useHint();
+  else if(e.key==='p' || e.key==='P') togglePause();
+  else if(e.key==='m' || e.key==='M') toggleMute();
+});
+function togglePause(){
+  state.paused = !state.paused;
+  $('btnPause').textContent = state.paused ? '▶️ Resume (P)' : '⏸️ Pause (P)';
+  render();
+}
+function toggleMute(){
+  state.muted = !state.muted;
+  $('btnMute').textContent = state.muted ? '🔇 Muted (M)' : '🔊 Sound (M)';
+}
+$('btnHint').onclick = useHint;
+$('btnPause').onclick = togglePause;
+$('btnMute').onclick = toggleMute;
+$('btnPrev').onclick = ()=>gotoRoom(state.room-1);
+$('btnNext').onclick = ()=>gotoRoom(state.room+1);
+$('btnAccuse').onclick = accuse;
+
+/* ---------- per-room clock ---------- */
+setInterval(()=>{
+  if(state.paused || state.won) return;
+  if($('overlay').classList.contains('show')) return;
+  if(state.timeLeft > 0){
+    state.timeLeft--;
+    if(state.timeLeft <= 10 && state.timeLeft > 0) sfx.tick();
+    if(state.timeLeft === 0)
+      say('⏱️ Time! The trail cools — keep searching for evidence, but no more speed bonus in this room.');
+    refreshHUD();
+  }
+}, 1000);
+
+/* ---------- boot, screenshot staging, playtest hooks ---------- */
+buildRoomList();
+buildBoard();
+refreshHUD();
+render();
+
+const params = new URLSearchParams(location.search);
+function stageShot(n){
+  // Deterministic staging for screenshots: real gameplay state, pre-played.
+  const plan = {
+    1:{ room:0,  find:4, clear:[],                       score:640,  time:142 },
+    2:{ room:5,  find:7, clear:['vera','marco'],         score:3280, time:96  },
+    3:{ room:11, find:6, clear:['vera','marco','ines','otto'], score:7140, time:121 },
+    4:{ room:17, find:9, clear:['vera','marco','ines','otto','priya'], score:9860, time:58 },
+  }[n] || { room:0, find:4, clear:[], score:640, time:142 };
+  for(const id of plan.clear){ state.stamps[id]=STAMPS_TO_CLEAR; state.cleared.add(id); }
+  for(const s of SUSPECTS)
+    if(!state.cleared.has(s.id) && s.id!==THIEF) state.stamps[s.id]=Math.min(7, plan.clear.length*2);
+  state.score=plan.score; state.timeLeft=plan.time; state.hints=2;
+  gotoRoom(plan.room);
+  state.timeLeft=plan.time; state.hints=2; state.score=plan.score;
+  WORLD[plan.room].diffs.slice(0,plan.find).forEach(d=>{ d.found=true; });
+  buildBoard(); refreshHUD(); render();
+  say('🔎 '+(10-plan.find)+' differences still hiding in '+ROOMS[plan.room].name+
+      ' — every find crosses a suspect further off the board.');
+}
+if(params.has('shot')){
+  stageShot(parseInt(params.get('shot'),10)||1);
+} else if(!params.has('bot')){
+  intro();
+}
+/* Playtest surface: lets a headless bot prove the game is winnable
+   through the same markAt() path a player's click takes. */
+window.SIXTY = {
+  state, WORLD, ROOMS, SUSPECTS, THIEF,
+  gotoRoom, markAt, accuse, useHint, totalFound,
+  diffsInRoom: i => WORLD[i].diffs.map(d=>({x:d.x,y:d.y,suspect:d.suspect,found:d.found})),
+};
+</script>
+</body>
+</html>
